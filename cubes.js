@@ -1,4 +1,4 @@
-/* Kostki: jeden zbiór małych sześcianów, który układa się w kolejne kształty. Czysty WebGL2, bez bibliotek i bez obrazków. */
+/* Kostki: jeden zbiór małych sześcianów, który układa się w logo. Czysty WebGL2, bez bibliotek i bez obrazków. */
 const N = 3400
 const rand = (s => () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 1), ((s ^= s >>> 13) >>> 0) / 4294967296))(7)
 const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255)
@@ -34,77 +34,13 @@ function logo() {
   return out
 }
 
-/* Pływająca wyspa z wiśnią i księżycem */
-function island() {
-  const out = [], s = 0.075, g = [hex('#efe6ff'), hex('#a987ff')], r = [hex('#6a45c9'), hex('#24124f')], p = [hex('#ffd9f0'), hex('#ff8fd0')]
-  const h = (x, z) => Math.round(1.6 * Math.sin(x * 0.42 + 1) + 1.3 * Math.cos(z * 0.5))
-  for (let x = -12; x <= 12; x++) for (let z = -12; z <= 12; z++) {
-    const d = Math.hypot(x, z) / 12.2
-    if (d > 1) continue
-    const top = h(x, z), low = Math.round(-1 - (1 - d * d) * 9 - rand() * 1.5)
-    for (let y = low; y <= top; y++) {
-      if (y < top - 1 && d < 0.8 && y > low + 1) continue
-      out.push([x * s, y * s - 0.22, z * s, s * 0.94, y === top ? ramp(g, rand() * 0.7) : ramp(r, (top - y) / 11)])
-    }
-  }
-  const tx = -3, tz = 1, ty = h(tx, tz)
-  for (let y = 1; y < 9; y++) out.push([tx * s, (ty + y) * s - 0.22, tz * s, s, hex('#4a2a68')])
-  for (let x = -5; x <= 5; x++) for (let y = -3; y <= 3; y++) for (let z = -5; z <= 5; z++) {
-    const d = Math.hypot(x / 5.3, y / 3.2, z / 5.3)
-    if (d < 1 && d > 0.62 && rand() > 0.1) out.push([(tx + x) * s, (ty + 10 + y) * s - 0.22, (tz + z) * s, s * 0.94, ramp(p, rand())])
-  }
-  for (let x = -3; x <= 3; x++) for (let y = -3; y <= 3; y++) for (let z = -3; z <= 3; z++) if (Math.hypot(x, y, z) < 3.4 && Math.hypot(x, y, z) > 2) out.push([0.72 + x * 0.06, 0.92 + y * 0.06, -0.5 + z * 0.06, 0.058, hex('#fffaf0')])
-  return out
-}
-
-/* Miecz narysowany pikselami, każdy piksel to kilka kostek */
-function sword() {
-  const px = []
-  for (let i = 0; i < 10; i++) { px.push([5 + i, 5 + i, 1], [6 + i, 5 + i, 0], [5 + i, 6 + i, 2]) }
-  px.push([15, 15, 1])
-  for (const [x, y] of [[2, 7], [3, 6], [4, 5], [5, 4], [6, 3], [7, 2], [3, 7], [7, 3], [2, 8], [8, 2]]) px.push([x, y, 3])
-  for (const [x, y] of [[3, 4], [4, 3], [3, 3], [4, 4], [2, 3], [3, 2], [2, 2]]) px.push([x, y, 4])
-  for (const [x, y] of [[1, 1], [0, 1], [1, 0], [0, 0]]) px.push([x, y, 3])
-  const col = [['#8d5bff', '#6a35f0'], ['#ffffff', '#d9c6ff'], ['#b99bff', '#9a73ff'], ['#e06bff', '#a83de0'], ['#3b2168', '#28144c']].map(a => a.map(hex))
-  const out = [], u = 0.128, n = 4, s = u / n
-  const seen = new Set()
-  for (const [x, y, c] of px) {
-    if (seen.has(x + ',' + y)) continue
-    seen.add(x + ',' + y)
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < 4; k++) out.push([(x - 7.5) * u + (i - 1.5) * s, (y - 7.5) * u + (j - 1.5) * s, (k - 1.5) * s, s, ramp(col[c], rand())])
-  }
-  return out
-}
-
-/* Fala dźwięku: słupki ruszają się w shaderze */
-function wave() {
-  const out = [], c = [hex('#7a4bff'), hex('#c77bff'), hex('#ffd2f4')]
-  for (let x = 0; x < 58; x++) for (let z = 0; z < 58; z++) {
-    const a = x / 57 - 0.5, b = z / 57 - 0.5
-    if (Math.hypot(a, b) < 0.5) out.push([a * 2.7, -0.1, b * 2.7, 0.034, ramp(c, 1 - Math.hypot(a, b) * 2)])
-  }
-  return out
-}
-
-/* Peleryna: płat materiału, który faluje w shaderze */
-function cape() {
-  const out = [], s = 0.041
-  for (let x = 0; x < 32; x++) for (let y = 0; y < 50; y++) for (let z = 0; z < 2; z++) {
-    const edge = x < 1 || x > 30 || y < 1 || y > 48, u = x / 31, v = y / 49
-    out.push([(x - 15.5) * s, (24.5 - y) * s, (z - 0.5) * s, s, edge ? hex('#f2e6ff') : mix(hex('#3a1296'), hex('#c25bff'), Math.min(1, 0.5 + 0.5 * Math.sin(u * 5 + v * 9) * Math.cos(v * 6 - u * 3)))])
-  }
-  return out
-}
-
 const vert = `#version 300 es
 layout(location=0) in vec3 p; layout(location=1) in vec3 n;
 layout(location=2) in vec4 a; layout(location=3) in vec3 ca; layout(location=4) in vec4 b; layout(location=5) in vec3 cb; layout(location=6) in vec4 r;
 uniform mat4 proj; uniform mat3 ra, rb; uniform vec4 place; uniform float t, time, still; uniform vec2 kind, mouse; uniform vec3 burst; uniform float ratio;
 out vec3 col, nor, pos; out float lit;
 vec3 move(vec3 q, float k) {
-  if (k > 3.5 && k < 4.5) { float d = length(q.xz); q.y += (.24 * sin(d * 7. - time * 3.4) + .13 * sin(q.x * 9. + time * 2.3) * cos(q.z * 6. - time * 1.7)) * (1.15 - d * .7); }
-  if (k > 4.5 && k < 5.5) { float h = (1. - q.y) * .5; q.z += h * (.24 * sin(q.y * 3.6 + time * 2.6) + .10 * sin(q.x * 4. - time * 1.9) + .16); q.x += h * .05 * sin(time * 1.7 + q.y * 3.); }
-  if (k < .5 || k > 5.5 && k < 6.5) { q += .12 * sin(time * .4 + r.xyz * 40.); }
+  if (k < .5) { q += .12 * sin(time * .4 + r.xyz * 40.); }
   return q;
 }
 void main() {
@@ -125,13 +61,13 @@ void main() {
   gl_Position = proj * vec4(pos, 1.);
 }`
 const frag = `#version 300 es
-precision highp float; in vec3 col, nor, pos; in float lit; out vec4 o; uniform float dim;
+precision highp float; in vec3 col, nor, pos; in float lit; out vec4 o; 
 void main() {
   vec3 n = normalize(nor), v = normalize(-pos), l = normalize(vec3(-.45, .8, .6)), h = normalize(l + v);
   float d = max(dot(n, l), 0.), s = pow(max(dot(n, h), 0.), 42.), f = pow(1. - max(dot(n, v), 0.), 3.);
   vec3 c = col * (.26 + .86 * d) + col * vec3(.75, .5, 1.) * max(dot(n, normalize(vec3(.9, -.2, .3))), 0.) * .35 + s * .5 + vec3(.72, .5, 1.) * f * .35 + col * lit * .6;
   float fog = clamp((-pos.z - 6.) * .16, 0., .75);
-  o = vec4(mix(c, vec3(.035, .035, .045), fog) * dim, dim);
+  o = vec4(mix(c, vec3(.035, .035, .045), fog), 1.);
 }`
 
 const rot = (x, y, z) => {
@@ -165,9 +101,8 @@ export function start(canvas, still) {
   const buf = data => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); return b }
   const cube = buf(box), noise = buf(Array.from({ length: N * 4 }, rand))
 
-  /* Kolejność kształtów na stronie. Sortowanie po x sprawia, że kostki lecą całymi falami, a nie każda w inną stronę */
-  const Y = logo(), dust = scatter()
-  const shapes = [dust, Y, island(), sword(), wave(), cape(), dust, Y].map(l => {
+  /* Sortowanie po x sprawia, że kostki lecą całymi falami, a nie każda w inną stronę */
+  const shapes = [scatter(), logo()].map(l => {
     const pick = l.length > N ? l.map(q => [rand(), q]).sort((a, b) => a[0] - b[0]).slice(0, N).map(q => q[1]) : [...l]
     const own = pick.length
     while (pick.length < N) { const q = pick[Math.floor(rand() * own)]; pick.push([q[0], q[1], q[2], 0, q[4]]) }
@@ -200,39 +135,34 @@ export function start(canvas, still) {
   document.documentElement.addEventListener('pointerleave', () => { m.x = m.y = 9; m.tx = m.ty = 0 })
   let kick = 0, push = 0
 
-  /* Ułożenie: strona ekranu na komputerze (-1 lewa, 1 prawa), wielkość oraz obrót każdego kształtu */
-  const spot = [[0, 1], [1, 1.02], [-1, 1.05], [1, 1.08], [-1, 0.98], [1, 0.98], [0, 1], [0, 0.72]]
+  /* Ułożenie: 0 to pył na całym ekranie, 1 to logo po prawej, a na telefonie u góry */
   const turn = (i, s) => {
     const my = m.rx * 0.45, mx = -m.ry * 0.28
-    if (i === 0 || i === 6) return rot(mx * 0.3, s * 0.05 + my * 0.3, 0)
-    if (i === 2) return rot(0.42 + mx, s * 0.32 + my, 0)
-    if (i === 3) { const c = (s % 3.2) / 3.2, k = c < 0.22 ? Math.sin((c / 0.22) * Math.PI) : 0; return rot(mx - k * 0.5, 0.5 * Math.sin(s * 0.8) + my, 0.1 - k * 0.9) }
-    if (i === 4) return rot(0.62 + mx, s * 0.14 + my, 0)
-    if (i === 5) return rot(0.05 + mx, 0.5 + 0.28 * Math.sin(s * 0.6) + my, 0)
-    return rot(mx, 0.42 * Math.sin(s * 0.7) + my, 0)
+    return i ? rot(mx, 0.42 * Math.sin(s * 0.7) + my, 0) : rot(mx * 0.3, s * 0.05 + my * 0.3, 0)
   }
   const where = i => {
-    const [side, k] = spot[i], tall = ratio < 1, unit = 6 * Math.tan(0.3)
-    if (tall) { const z = Math.min(1, ratio * 1.75) * k * (i === 3 || i === 4 ? 0.82 : 0.95); return i === 0 || i === 6 ? [0, 0, k] : [0, unit * (i === 7 ? 0.4 : 0.36), i === 7 ? z * 0.95 : z] }
-    return [side * unit * ratio * 0.46, i === 7 ? unit * 0.38 : 0, k * Math.min(1, ratio / 1.5) * 1.12]
+    const unit = 6 * Math.tan(0.3)
+    if (!i) return [0, 0, 1]
+    if (ratio < 1) return [0, unit * 0.43, Math.min(0.66, ratio * 1.38)]
+    return [unit * ratio * 0.46, 0, Math.min(1, ratio / 1.5) * 1.14]
   }
 
   return {
     hit() { kick = 1 },
-    /** at: 0 pył, 1 logo, 2 wyspa, 3 miecz, 4 fala, 5 peleryna, 6 pył, 7 logo; ułamki to przejścia */
-    draw(at, s, dt, dim) {
-      if (still) { at = Math.round(at); s = 1.4; dt = 1 }
-      const i = Math.min(pairs.length - 1, Math.max(0, Math.floor(at))), t = at - i, e = t * t * (3 - 2 * t)
+    /** at: od 0 (pył) do 1 (logo) */
+    draw(at, s, dt) {
+      if (still) { at = 1; s = 1.4; dt = 1 }
+      const e = at * at * (3 - 2 * at)
       const ease = 1 - Math.exp(-dt * 5)
       m.rx += (m.tx - m.rx) * ease; m.ry += (m.ty - m.ry) * ease
       push += (kick * 0.9 - push) * Math.min(1, dt * 14); kick *= Math.exp(-dt * 5)
-      const p = where(i), q = where(i + 1)
+      const p = where(0), q = where(1)
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-      gl.uniformMatrix3fv(U.ra, false, turn(i, s)); gl.uniformMatrix3fv(U.rb, false, turn(i + 1, s))
+      gl.uniformMatrix3fv(U.ra, false, turn(0, s)); gl.uniformMatrix3fv(U.rb, false, turn(1, s))
       gl.uniform4f(U.place, p[0] + (q[0] - p[0]) * e, p[1] + (q[1] - p[1]) * e, 0, p[2] + (q[2] - p[2]) * e)
-      gl.uniform1f(U.t, t); gl.uniform1f(U.time, s); gl.uniform1f(U.still, still ? 0 : 1); gl.uniform1f(U.dim, dim)
-      gl.uniform2f(U.kind, i, i + 1); gl.uniform2f(U.mouse, m.x, m.y); gl.uniform3f(U.burst, 0, 0, push)
-      gl.bindVertexArray(pairs[i]); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, N)
+      gl.uniform1f(U.t, at); gl.uniform1f(U.time, s); gl.uniform1f(U.still, still ? 0 : 1)
+      gl.uniform2f(U.kind, 0, 1); gl.uniform2f(U.mouse, m.x, m.y); gl.uniform3f(U.burst, 0, 0, push)
+      gl.bindVertexArray(pairs[0]); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, N)
     }
   }
 }
