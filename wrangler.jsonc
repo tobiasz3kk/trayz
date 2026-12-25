@@ -1,0 +1,6 @@
+{
+  // celowo pusty: kod serwera nie jest publiczny, a z tego repo nic ma się nie wdrażać
+  "name": "trayz",
+  "main": "serwer-jest-w-prywatnym-miejscu.js",
+  "compatibility_date": "2026-06-01"
+}
