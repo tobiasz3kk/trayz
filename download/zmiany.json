@@ -1,5 +1,18 @@
 [
  {
+  "id": "1798232140",
+  "tytul": "Trayz 1.0 beta",
+  "dodane": [
+   "Pelerynka x777: migoczące gwiazdy i spadające banknoty",
+   "Złota ranga Management z własną ikonką i pelerynką",
+   "Moduł „Interfejs gry”: rozmiar bossbara, title, action bara, scoreboarda i listy graczy"
+  ],
+  "zmienione": [
+   "Lista modułów ma tło wycięte dokładnie pod każdy napis",
+   "Wzór pelerynki na elytrze jest teraz animowany i zawsze widoczny"
+  ]
+ },
+ {
   "id": "1798229434",
   "tytul": "Trayz 1.0 beta",
   "zmienione": [
