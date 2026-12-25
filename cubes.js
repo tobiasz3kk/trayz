@@ -37,7 +37,7 @@ function logo() {
 const vert = `#version 300 es
 layout(location=0) in vec3 p; layout(location=1) in vec3 n;
 layout(location=2) in vec4 a; layout(location=3) in vec3 ca; layout(location=4) in vec4 b; layout(location=5) in vec3 cb; layout(location=6) in vec4 r;
-uniform mat4 proj; uniform mat3 ra, rb; uniform vec4 place; uniform float t, time, still; uniform vec2 kind, mouse; uniform vec3 burst; uniform float ratio;
+uniform mat4 proj; uniform mat3 ra, rb; uniform vec4 place; uniform float t, time, still; uniform vec2 kind, mouse; uniform float ratio;
 out vec3 col, nor, pos; out float lit;
 vec3 move(vec3 q, float k) {
   if (k < .5) { q += .12 * sin(time * .4 + r.xyz * 40.); }
@@ -50,14 +50,12 @@ void main() {
   float w = (r.y - .5) * 5. * mid; c.xz = mat2(cos(w), -sin(w), sin(w), cos(w)) * c.xz;
   c += (r.yzw - .5) * mid * 1.3;
   float size = mix(a.w, b.w, e) * (1. - .35 * mid);
-  // kliknięcie rozpycha kostki, które potem wracają na miejsce
-  c += normalize(c + (r.yzw - .5) * .4) * burst.z * (.5 + r.w);
   vec3 v = c * place.w; v.xy += place.xy; v.z -= 6.;
   vec4 s = proj * vec4(v, 1.); vec2 d = (s.xy / s.w - mouse) * vec2(ratio, 1.); float near = exp(-dot(d, d) * 26.) * still;
   v += vec3(normalize(d + 1e-4) * near * .16, near * .55);
   float spin = mid * (r.z * 9. - 4.5) + near * (r.y - .5) * 3.; mat3 R = mat3(cos(spin), 0., -sin(spin), 0., 1., 0., sin(spin), 0., cos(spin)); mat3 T = mat3(1., 0., 0., 0., cos(spin * .7), sin(spin * .7), 0., -sin(spin * .7), cos(spin * .7));
   mat3 M = (e < .5 ? ra : rb) * R * T;
-  nor = M * n; pos = v + M * p * size * place.w * .97; col = mix(ca, cb, e); lit = near + burst.z * .6;
+  nor = M * n; pos = v + M * p * size * place.w * .97; col = mix(ca, cb, e); lit = near;
   gl_Position = proj * vec4(pos, 1.);
 }`
 const frag = `#version 300 es
@@ -129,11 +127,17 @@ export function start(canvas, still) {
   }
   size(); addEventListener('resize', size)
 
-  /* Mysz: kostki uciekają spod kursora, a cały kształt lekko się za nim obraca */
+  /* Mysz: logo reaguje tylko wtedy, gdy kursor jest nad nim. Kostki uciekają spod kursora, a całość lekko się obraca */
   const m = { x: 9, y: 9, tx: 0, ty: 0, rx: 0, ry: 0 }
-  addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; m.x = (e.clientX / w) * 2 - 1; m.y = 1 - (e.clientY / h) * 2; m.tx = m.x; m.ty = m.y }, { passive: true })
-  document.documentElement.addEventListener('pointerleave', () => { m.x = m.y = 9; m.tx = m.ty = 0 })
-  let kick = 0, push = 0
+  const away = () => { m.x = m.y = 9; m.tx = m.ty = 0 }
+  addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return
+    const unit = 6 * Math.tan(0.3), [px, py, k] = where(1), x = (e.clientX / w) * 2 - 1, y = 1 - (e.clientY / h) * 2
+    const dx = (x * unit * ratio - px) / k, dy = (y * unit - py) / k
+    if (Math.abs(dx) > 1.1 || Math.abs(dy) > 1.1) return away()
+    m.x = x; m.y = y; m.tx = dx * 0.6; m.ty = dy * 0.6
+  }, { passive: true })
+  document.documentElement.addEventListener('pointerleave', away)
 
   /* Ułożenie: 0 to pył na całym ekranie, 1 to logo po prawej, a na telefonie u góry */
   const turn = (i, s) => {
@@ -148,20 +152,18 @@ export function start(canvas, still) {
   }
 
   return {
-    hit() { kick = 1 },
     /** at: od 0 (pył) do 1 (logo) */
     draw(at, s, dt) {
       if (still) { at = 1; s = 1.4; dt = 1 }
       const e = at * at * (3 - 2 * at)
       const ease = 1 - Math.exp(-dt * 5)
       m.rx += (m.tx - m.rx) * ease; m.ry += (m.ty - m.ry) * ease
-      push += (kick * 0.9 - push) * Math.min(1, dt * 14); kick *= Math.exp(-dt * 5)
       const p = where(0), q = where(1)
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
       gl.uniformMatrix3fv(U.ra, false, turn(0, s)); gl.uniformMatrix3fv(U.rb, false, turn(1, s))
       gl.uniform4f(U.place, p[0] + (q[0] - p[0]) * e, p[1] + (q[1] - p[1]) * e, 0, p[2] + (q[2] - p[2]) * e)
       gl.uniform1f(U.t, at); gl.uniform1f(U.time, s); gl.uniform1f(U.still, still ? 0 : 1)
-      gl.uniform2f(U.kind, 0, 1); gl.uniform2f(U.mouse, m.x, m.y); gl.uniform3f(U.burst, 0, 0, push)
+      gl.uniform2f(U.kind, 0, 1); gl.uniform2f(U.mouse, m.x, m.y)
       gl.bindVertexArray(pairs[0]); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, N)
     }
   }

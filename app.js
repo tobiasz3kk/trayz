@@ -1,4 +1,4 @@
-import { start } from './cubes.js?v=5'
+import { start } from './cubes.js?v=11'
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -48,7 +48,7 @@ lang.onclick = () => {
 }
 if ($('.ver')) fetch('download/latest.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(j => { info = j; version() }).catch(() => {})
 
-/* Pył układa się w logo, a potem kostki reagują na mysz i kliknięcie */
+/* Pył układa się w logo, a potem kostki reagują na najechanie myszą */
 const canvas = $('#cubes'), cubes = canvas && start(canvas, still)
 if (cubes) {
   let last = performance.now(), age = 0
@@ -61,5 +61,4 @@ if (cubes) {
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = performance.now(); requestAnimationFrame(loop) } })
   requestAnimationFrame(loop)
-  addEventListener('pointerdown', e => { if (!e.target.closest('a, button')) cubes.hit() })
 }
