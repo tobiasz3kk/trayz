@@ -4,58 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Trayz Client</title>
-<meta name="description" content="Trayz Client do Minecrafta: animowane nieba, szklany świat, efekty walki, noże, peleryny i launcher na Windows.">
+<meta name="description" content="Trayz Client do Minecrafta: launcher i mod na Windows. Wersje 1.21.1, 1.21.4 i 1.21.11.">
 <meta name="theme-color" content="#09090b">
 <meta property="og:title" content="Trayz Client">
 <meta property="og:description" content="Minecraft po twojemu. Pobierz 1.0 beta na Windows.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tobiasz3kk.github.io/trayz/">
-<meta property="og:image" content="https://tobiasz3kk.github.io/trayz/media/og.jpg?v=3">
+<meta property="og:image" content="https://tobiasz3kk.github.io/trayz/media/og.jpg?v=5">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="media/icon-180.png">
 <link rel="preload" href="media/onest-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
-<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="style.css?v=5">
 </head>
-<body>
-<a class="skip" href="#gra" data-en="Skip to content">Przejdź do treści</a>
+<body class="home">
 <canvas id="cubes" aria-hidden="true"></canvas>
 <header class="nav">
-  <a class="logo" href="#top" aria-label="Trayz Client"><svg class="y" viewBox="13 17 94 92" width="28" height="28" aria-hidden="true"><path fill="#bb9cff" d="M14 18h24l22 32-11 16z"/><path fill="#b765ff" d="M106 18H82L60 50l11 16z"/><path fill="#a374ff" d="M49 66l11-16v58L49 95z"/><path fill="#5a24dc" d="M71 66L60 50v58l11-13z"/></svg>Trayz</a>
-  <a class="mini" href="download/TrayzClient-Setup.exe" download data-en="Download">Pobierz</a>
+  <a class="logo" href="./" aria-label="Trayz Client"><svg class="y" viewBox="13 17 94 92" width="28" height="28" aria-hidden="true"><path fill="#bb9cff" d="M14 18h24l22 32-11 16z"/><path fill="#b765ff" d="M106 18H82L60 50l11 16z"/><path fill="#a374ff" d="M49 66l11-16v58L49 95z"/><path fill="#5a24dc" d="M71 66L60 50v58l11-13z"/></svg>Trayz</a>
   <button type="button" id="lang" aria-label="Switch to English">EN</button>
 </header>
-<main id="top">
-
-<section class="act hero" data-at="1">
-  <div><h1 class="say in" data-en="Minecraft, your way">Minecraft po twojemu</h1>
+<main>
+<div class="hero"><h1 class="say" data-en="Minecraft, your way">Minecraft po twojemu</h1>
   <div class="cta"><a class="dl" href="download/TrayzClient-Setup.exe" download><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span data-en="Download for Windows">Pobierz na Windows</span></a><small><span class="ver">1.0 beta</span><br><span>Minecraft 1.21.1, 1.21.4, 1.21.11</span></small></div></div>
-</section>
-<i id="gra"></i>
-<section class="act right" data-at="2">
-  <div><h2 class="say" data-en="A world of glass">Świat ze szkła</h2><p class="up" data-en="Blocks reflect the sky, and you pick the sky. There are sixteen.">Bloki odbijają niebo, a&nbsp;niebo wybierasz sam. Jest ich szesnaście.</p></div>
-</section>
-
-<section class="act" data-at="3">
-  <div><h2 class="say" data-en="Every hit shows">Każdy cios widać</h2><p class="up" data-en="Crystal hits, knives and sword tricks. Reach and damage stay the same.">Kryształowe trafienia, noże i&nbsp;sztuczki z&nbsp;mieczem. Zasięg i obrażenia zostają takie same.</p></div>
-</section>
-
-<section class="act right" data-at="4">
-  <div><h2 class="say" data-en="Songs in the air">Piosenka w&nbsp;powietrzu</h2><p class="up" data-en="Lyrics from Spotify appear in front of you word by word, in time with the vocals.">Tekst ze Spotify pojawia się przed tobą słowo po słowie, równo z wokalem.</p></div>
-</section>
-
-<section class="act" data-at="5">
-  <div><h2 class="say" data-en="Capes that are alive">Peleryny, które żyją</h2><p class="up" data-en="Sixteen animated designs, from lava to aurora.">Szesnaście animowanych wzorów, od lawy po zorzę.</p></div>
-</section>
-
-<section class="ask" data-at="6"><h2 class="say" data-en="Good to know">Dobrze wiedzieć</h2><div><details><summary><span data-en="Which modules are inside?">Jakie moduły są w środku?</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></summary><div class="a"><div class="mods"><p><b data-en="HUD">HUD</b> Dynamic Island, Lyrics on screen, Spotify card, Target HUD, FPS, Ping, CPS, Coordinates, Keystrokes, Armor, Effects, Supplies, Inventory, Compass, Active modules, Combo, Range, Speed, Clock, World time, Session time, Server, Memory, Auto sprint, Watermark</p><p><b data-en="World">Świat</b> Glass world, Weather, Sky, Floating lyrics, Block overlay, Jump circles, Target marker, Crystal hits, Hit particles, Kill effect, Trail, Ambient particles, Time changer, No vanilla weather, Fullbright</p><p><b data-en="Hand and weapon">Ręka i broń</b> Hand shader, View model, Low shield, Sword tricks, Knife skins, Swing, Item sway</p><p><b data-en="Screen">Ekran</b> Crosshair, Damage flash, Zoom, Color grading, Depth of field, Motion blur, My nametag, Visual ratio, Hurt camera, Custom screens, Trayz icon, Low fire</p><p><b data-en="Sounds">Dźwięki</b> Hit sound, Critical hit, Kill sound, Jump sound, Low health, Totem warning, Menu sounds</p><p><b data-en="Performance">Wydajność</b> Graphics quality, FPS boost</p></div></div></details><details><summary><span data-en="Will it get me banned?">Czy dostanę za to bana?</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></summary><div class="a"><div><p data-en="Trayz has no cheats: no ESP, no aura, no autoclicker. It is effects, HUD and looks. Each server sets its own rules though, so check them, for example about freelook.">Trayz nie ma cheatów: żadnego ESP, aury ani autoklikera. To efekty, HUD i wygląd. Zasady ustala jednak serwer, więc zajrzyj do jego regulaminu, na przykład w sprawie freelooka.</p></div></div></details><details><summary><span data-en="Do I need to own Minecraft?">Czy muszę mieć kupionego Minecrafta?</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></summary><div class="a"><div><p data-en="The beta works with an offline account for now. On servers that require a Microsoft account you cannot sign in with it yet.">Wersja beta działa na razie z kontem offline. Na serwerach, które wymagają konta Microsoft, jeszcze się nim nie zalogujesz.</p></div></div></details><details><summary><span data-en="Can others see my cape?">Czy inni widzą moją pelerynę?</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></summary><div class="a"><div><p data-en="For now only you can see your capes.">Na razie peleryny widzisz tylko ty.</p></div></div></details><details><summary><span data-en="My PC is weak. Will it run?">Mam słaby komputer. Pójdzie?</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></summary><div class="a"><div><p data-en="Every effect is off at first and your profile gets a pack of FPS mods. Turn on only what you want and set quality anywhere from Potato to Ultra.">Na start wszystkie efekty są wyłączone, a profil dostaje pakiet modów na FPS. Włączasz tylko to, co chcesz, a jakość ustawisz od Potato do Ultra.</p></div></div></details><details><summary><span data-en="Windows warns me about the installer. What now?">Windows ostrzega przed instalatorem. Co robić?</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></summary><div class="a"><div><p data-en="This is a beta from a small creator and Windows does not know the file yet. Download Trayz only from this site. If you trust it, choose “More info”, then “Run anyway”.">To beta od małego twórcy i Windows jeszcze nie zna tego pliku. Pobieraj Trayz tylko z tej strony. Jeśli jej ufasz, wybierz „Więcej informacji”, a potem „Uruchom mimo to”.</p></div></div></details></div></section>
-
-<section class="act end" data-at="7">
-  <div><h2 class="say" data-en="Ready?">Gotowy?</h2><a class="dl" href="download/TrayzClient-Setup.exe" download><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span data-en="Download for Windows">Pobierz na Windows</span></a><small class="ver">1.0 beta</small></div>
-</section>
 </main>
-<footer><p data-en="Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.">To nieoficjalny produkt do Minecrafta. Nie jest zatwierdzony przez Mojang ani Microsoft i nie jest z nimi powiązany.</p></footer>
-<script src="app.js?v=3" type="module"></script>
+<footer>
+  <nav><a href="regulamin.html" data-en="Terms">Regulamin</a><a href="prywatnosc.html" data-en="Privacy">Prywatność</a><a href="https://github.com/tobiasz3kk/trayz/issues" data-en="Contact">Kontakt</a></nav>
+  <p data-en="Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.">To nieoficjalny produkt do Minecrafta. Nie jest zatwierdzony przez Mojang ani Microsoft i nie jest z nimi powiązany.</p>
+</footer>
+<script src="app.js?v=5" type="module"></script>
 </body>
 </html>
