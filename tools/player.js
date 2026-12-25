@@ -16,7 +16,9 @@ export function mount(canvas, { skin, still }) {
   light('#fff', 1.7, 30, 60, 50)
   light('#fff', 1.1, -30, 50, -50)
   const rim = light('#9B6BFF', 2.6, 50, 20, -30)
-  s.playerWrapper.rotation.y = Math.PI + 0.45
+  const back = Math.PI + 0.45 // plecami do kamery, lekko bokiem
+  let turn = 0, before = 0 // turn: 1 na początku obrotu, 0 na końcu
+  s.playerWrapper.rotation.y = back
   if (!still) { s.animation = new IdleAnimation(); s.animation.speed = 0.9 }
 
   let src = null, color = '#222', next = 0, last = null
@@ -39,12 +41,20 @@ export function mount(canvas, { skin, still }) {
     if (src && t >= next && (src !== last || !still)) { next = t + 1 / 25; last = src; paint() }
     const c = s.playerObject.cape
     if (!still) { c.rotation.x = 0.2 + Math.sin(t * 1.35) * 0.05 + Math.sin(t * 2.3 + 1) * 0.02; c.rotation.z = Math.sin(t * 0.9) * 0.015 }
+    if (turn > 0) {
+      turn = Math.max(0, turn - Math.min(0.05, t - before) / 0.95)
+      const u = 1 - turn
+      s.playerWrapper.rotation.y = back + Math.PI * 2 * u * u * u * (u * (u * 6 - 15) + 10)
+    }
+    before = t
     draw()
   }
   s.loadSkin(skin, { model: 'default' })
   return {
     /** src: obraz albo grający film z peleryną */
     cape(el, c) { src = el; color = `color-mix(in srgb, ${c} 45%, #000)`; rim.color.set(c); next = 0 },
+    /** Jeden obrót wokół siebie przy zmianie peleryny. */
+    spin() { turn = 1 },
     pause(v) { s.renderPaused = v }
   }
 }
