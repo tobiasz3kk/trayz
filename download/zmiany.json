@@ -1,5 +1,17 @@
 [
  {
+  "id": "1798229434",
+  "tytul": "Trayz 1.0 beta",
+  "zmienione": [
+   "Pelerynki Support, Admin i Owner wyglądają jak pelerynka Partnera, każda w swoim kolorze",
+   "Każda ranga ma przy nicku tę samą ikonkę Trayza w swoim kolorze",
+   "Ładniejsze i płynniejsze animacje karambitu i butterfly, także przy biciu w trakcie kręcenia",
+   "Menu działa poprawnie w widoku F5",
+   "Lista modułów jest równa i zawsze mieści się w ramce",
+   "Elementy HUD same się odsuwają i nie wchodzą na siebie"
+  ]
+ },
+ {
   "id": "1798225840",
   "tytul": "Trayz 1.0 beta",
   "dodane": [
