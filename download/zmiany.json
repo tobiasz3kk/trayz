@@ -1,5 +1,22 @@
 [
  {
+  "id": "1798221591",
+  "tytul": "Trayz 1.0 beta",
+  "dodane": [
+   "Złoty Desert Eagle zamiast łuku i kuszy: zamek cofa się przy naciąganiu, własne dźwięki, kilka malowań (moduł do włączenia w menu)",
+   "Nowe motywy Target HUD, w tym paski, serca i pojedynek dwóch graczy",
+   "Trzy nowe pelerynki: Owner, Admin i Support",
+   "Nowe odznaki Admin i Support przy nicku"
+  ],
+  "zmienione": [
+   "Pelerynki w HD: dwa razy ostrzejszy obraz, pełne z każdej strony, bez dziur",
+   "Karambit i butterfly zrobione od nowa: nowe modele, dłoń i animacje",
+   "Gdy masz włączone własne dźwięki trafień i krytyków, zwykłe dźwięki z Minecrafta są wyciszone",
+   "Zablokowane pelerynki w launcherze mają kłódkę, tak jak w grze",
+   "Instalator nie pobiera już niczego w tle"
+  ]
+ },
+ {
   "id": "1798212556",
   "tytul": "Trayz 1.0 beta",
   "zmienione": [
