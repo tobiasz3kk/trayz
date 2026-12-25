@@ -1,6 +1,6 @@
 # Trayz Client
 
-Klient Minecrafta z launcherem na Windows. Strona: https://tobiasz3kk.github.io/trayz/
+Klient Minecrafta z launcherem na Windows. Strona: https://trayzclient.pl/
 
 - `index.html`, `style.css`, `app.js`, `media/`: strona (GitHub Pages, bez budowania)
 - `cubes.js`: logo z kostek WebGL (bez bibliotek, zdjęć i filmów)
