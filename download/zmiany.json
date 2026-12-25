@@ -1,5 +1,17 @@
 [
  {
+  "id": "1798212556",
+  "tytul": "Trayz 1.0 beta",
+  "zmienione": [
+   "Efekt zabicia znowu działa na serwerach — po zabiciu gracza zawsze się odpala",
+   "Cząsteczki trafień nie pokazują się, gdy uderzysz kogoś na spawnie albo w trybie kreatywnym (gdy serwer anuluje cios)",
+   "Dźwięk i efekt krytyka zgadzają się teraz z prawdziwym trafieniem krytycznym z serwera",
+   "Własne menu pauzy Trayz pokazuje się też na serwerach",
+   "Znacznik celu „follow” nie prześwituje już przez ściany",
+   "Gdy jeden efekt się wysypie, reszta clienta działa dalej"
+  ]
+ },
+ {
   "id": "1798206868",
   "tytul": "Trayz 1.0 beta",
   "dodane": [
