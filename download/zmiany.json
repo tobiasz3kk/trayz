@@ -1,5 +1,21 @@
 [
  {
+  "id": "1798225840",
+  "tytul": "Trayz 1.0 beta",
+  "dodane": [
+   "8 nowych dźwięków trafień i krytyków: Hitmarker, Punch, Blade, Wood, Snap, Glass, Heavy hit, Spark",
+   "7 nowych dźwięków zabicia: Thunder, Bass drop, Slash, Heaven, Arcade, Headshot, Double hit"
+  ],
+  "zmienione": [
+   "Karambit i butterfly od nowa: nowe modele, płynniejsze animacje i zwykła ręka z twojego skina",
+   "Wszystkie dotychczasowe dźwięki trafień, krytyków i zabicia brzmią pełniej",
+   "Motyw Glass jest czystszy i czytelniejszy",
+   "Pelerynki Owner, Admin i Support w nowym, prostym stylu",
+   "Odznaki przy nicku są płaskie i czytelne",
+   "Bot treningowy: działa maczuga i ciosy krytyczne, a odrzut jest bardzo mały"
+  ]
+ },
+ {
   "id": "1798221591",
   "tytul": "Trayz 1.0 beta",
   "dodane": [
