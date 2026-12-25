@@ -25,6 +25,11 @@ small { font-size: 15px; line-height: 1.5; color: var(--soft) }
 .dl { display: inline-flex; align-items: center; gap: 12px; height: 64px; padding: 0 32px; border-radius: 99px; background: #fff; color: #09090b; font-weight: 700; font-size: 19px; white-space: nowrap; transition: transform .45s var(--ease), box-shadow .45s }
 .dl:hover { transform: scale(1.04); box-shadow: 0 0 70px #a874ff80 }
 .dl:active { transform: scale(.97) }
+.dc { display: inline-flex; align-items: center; justify-content: center; gap: 12px; height: 64px; padding: 0 28px; border-radius: 99px; background: #5865f22e; box-shadow: inset 0 0 0 1.5px #7f8aff80; font-weight: 700; font-size: 19px; transition: transform .45s var(--ease), background .3s, box-shadow .45s }
+.dc:hover { transform: scale(1.04); background: #5865f2; box-shadow: inset 0 0 0 1.5px #5865f2, 0 0 60px #5865f299 }
+.dc:active { transform: scale(.97) }
+.dc:hover svg { animation: hey .6s var(--ease) }
+@keyframes hey { 25% { transform: rotate(-14deg) scale(1.12) } 60% { transform: rotate(9deg) } }
 .dl:hover path { animation: drop .7s var(--ease) }
 @keyframes drop { 0% { transform: translateY(-5px); opacity: .2 } }
 
@@ -32,7 +37,8 @@ small { font-size: 15px; line-height: 1.5; color: var(--soft) }
 .home { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh }
 .home main { flex: 1; display: grid; align-items: center; padding: 96px var(--gap) 32px }
 .hero { width: min(52%, 820px) }
-.cta { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 26px; margin-top: 40px }
+.cta { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 14px; margin-top: 40px }
+.cta small { flex-basis: 100% }
 footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 40px; padding: 0 var(--gap) 24px; font-size: 14px }
 footer nav { display: flex; gap: 26px }
 footer a { padding: 10px 0; font-weight: 700; transition: color .2s }
@@ -59,7 +65,10 @@ body:not(.home) .nav { position: absolute }
   .nav { padding-block: 12px }
   .home main { align-items: end; padding: 48svh var(--gap) 36px }
   .hero { width: 100% }
-  .cta { margin-top: 28px }
+  .cta { gap: 16px 10px; margin-top: 28px }
+  .dl { height: 58px; padding: 0 22px; font-size: 17px }
+  .dc { width: 58px; height: 58px; padding: 0 }
+  .dc span { display: none }
   .text { padding-block: 110px 80px }
   footer p { text-wrap: pretty }
 }
