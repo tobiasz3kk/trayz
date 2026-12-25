@@ -1,0 +1,31 @@
+[
+ {
+  "id": "1798206868",
+  "tytul": "Trayz 1.0 beta",
+  "dodane": [
+   "Launcher sam się aktualizuje zaraz po otwarciu, bez klikania",
+   "Floating lyrics: słowa piosenki mogą wyskakiwać w różnych miejscach przed tobą (opcja „Pozycja”)",
+   "Blokada obejmuje cały komputer, więc drugie konto nic nie daje"
+  ],
+  "zmienione": [
+   "Ikonka Trayz przy nicku jest zawsze włączona",
+   "Napisy na liście włączonych modułów mieszczą się w zaokrąglonym panelu",
+   "Po restarcie serwera Trayz gra łączy się z powrotem w kilka sekund"
+  ]
+ },
+ {
+  "id": "1798204874",
+  "tytul": "Trayz 1.0 beta",
+  "dodane": [
+   "Znacznik celu „Comets”: świecące kule z ogonem wokół gracza, którego bijesz",
+   "Efekt zabicia „Ascension”: piorun, krąg światła i dusza lecąca w górę",
+   "Dusza gracza z jego skinem unosi się po zabiciu",
+   "Moduł „Ragdoll”: pokonany gracz odlatuje bezwładnie",
+   "Licznik combo przy celowniku",
+   "Możesz dodawać własne serwery"
+  ],
+  "zmienione": [
+   "Medal wykrywa Trayza jak zwykłego Minecrafta"
+  ]
+ }
+]
