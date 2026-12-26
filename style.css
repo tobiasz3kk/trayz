@@ -59,7 +59,6 @@ body:not(.home) .nav { position: absolute }
 /* Cennik */
 .price { max-width: 1240px; margin: 0 auto; padding: 130px 24px 90px }
 .price h1 { font-size: clamp(48px, 6.4vw, 92px); text-align: center }
-.soon { margin: 14px auto 0; text-align: center }
 .cards { display: grid; grid-template-columns: 1fr 2.5fr; gap: 18px; margin-top: 48px }
 .card { display: flex; flex-direction: column; padding: 32px; border-radius: 28px; background: #121116; animation: rise .9s .35s var(--ease) backwards }
 .card h2 { font-size: 30px; letter-spacing: -.03em }
