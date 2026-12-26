@@ -3,7 +3,7 @@
 Klient Minecrafta z launcherem na Windows. Strona: https://trayzclient.pl/
 
 - `index.html`, `style.css`, `app.js`, `media/`: strona (GitHub Pages, bez budowania)
-- `crystal.js`: kryształowe logo WebGL, które po przewinięciu obraca się i staje tłem cennika (bez bibliotek, zdjęć i filmów)
+- `crystal.js`: kryształowe logo WebGL u góry strony i światło w tle (bez bibliotek, zdjęć i filmów)
 - `cennik.html`: przekierowanie do cennika na stronie głównej (`#cennik`)
 - `dc.html`: przekierowanie trayzclient.pl/dc na Discorda
 - `regulamin.html`, `prywatnosc.html`: regulamin i prywatność

@@ -1,5 +1,6 @@
 /* Logo jako cztery kryształy w czystym WebGL2, bez bibliotek i obrazków.
-   Na starcie składają się w literę Y, a przy przewijaniu obracają się i rosną w duże, przygaszone tło cennika. */
+   Na starcie składają się w literę Y, potem zostają w jednym miejscu u góry strony.
+   Osobne płótno rysuje miękkie światło w tle całej strony. */
 const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255)
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 const smooth = x => x * x * x * (x * (x * 6 - 15) + 10)
@@ -63,7 +64,7 @@ void main() { nor = rot * n; own = p; col = c; pos = rot * p * place.w + place.x
 /* Szkło: odbicie miękkich lamp studia, światło przechodzące przez środek i jasny brzeg */
 const frag = `#version 300 es
 precision highp float;
-in vec3 pos, nor, col, own; uniform float dim, flash, time; uniform vec2 aim; out vec4 o;
+in vec3 pos, nor, col, own; uniform float flash; uniform vec2 aim; out vec4 o;
 float lamp(vec3 d, vec3 at, vec2 size, float soft) {
   vec3 w = normalize(at), u = normalize(cross(vec3(0., 1., .01), w)), v = cross(w, u); float k = dot(d, w);
   vec2 q = abs(vec2(dot(d, u), dot(d, v)) / max(k, .001)) - size;
@@ -86,7 +87,7 @@ void main() {
   vec3 c = col * col * (.22 + .7 * key) + col * deep * .55 + room(r) * (f * 1.1 + .3) * (.55 + .45 * col);
   c += col * exp(-pow((own.x + own.y * .7 - flash) * 3.2, 2.)) * .8;
   c = 1. - exp(-c * 1.35);
-  o = vec4(mix(vec3(.075, .04, .2) + c * vec3(.12, .1, .24), c, dim), 1.);
+  o = vec4(c, 1.);
 }`
 
 /* Tło: powolne, miękkie światło. Szum usuwa pasy na ciemnych przejściach */
@@ -116,25 +117,30 @@ const apply = (m, v) => [0, 1, 2].map(i => m[i] * v[0] + m[3 + i] * v[1] + m[6 +
 /* Skąd przylatują: x i y w połowach ekranu, z, obrót */
 const FROM = [[-1.5, 1.2, 1.5, 2.2, -2.4], [1.5, 1.3, 1, -2, 2.6], [-1.2, -1.6, 1.4, 1.8, 2.2], [1.3, -1.5, 1.8, -2.4, -2]]
 
-export function start(canvas, still, floor) {
-  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' })
+function open(canvas, vs, fs, options) {
+  const gl = canvas.getContext('webgl2', options)
   if (!gl) return null
-  const build = (vs, fs) => {
-    const prog = gl.createProgram()
-    for (const [k, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
-      const s = gl.createShader(k)
-      gl.shaderSource(s, src); gl.compileShader(s)
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(s))
-      gl.attachShader(prog, s)
-    }
-    gl.linkProgram(prog)
-    return gl.getProgramParameter(prog, gl.LINK_STATUS) ? { prog, u: new Proxy({}, { get: (o, k) => (o[k] ??= gl.getUniformLocation(prog, k)) }) } : null
+  const prog = gl.createProgram()
+  for (const [k, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(k)
+    gl.shaderSource(s, src); gl.compileShader(s)
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(s))
+    gl.attachShader(prog, s)
   }
-  const glass = build(vert, frag), sky = build(back, light)
-  if (!glass || !sky) return null
-  gl.enable(gl.CULL_FACE)
+  gl.linkProgram(prog)
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null
+  gl.useProgram(prog)
+  return { gl, u: new Proxy({}, { get: (o, k) => (o[k] ??= gl.getUniformLocation(prog, k)) }) }
+}
 
-  const empty = gl.createVertexArray()
+export function start(canvas, backdrop, still, floor) {
+  const glass = open(canvas, vert, frag, { antialias: true, alpha: true, powerPreference: 'high-performance' })
+  const sky = open(backdrop, back, light, { antialias: false, alpha: false })
+  if (!glass || !sky) return null
+  const gl = glass.gl, bg = sky.gl
+  gl.enable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST)
+  bg.bindVertexArray(bg.createVertexArray())
+
   const parts = FACES.map(face => {
     const { data, center } = solid(face), vao = gl.createVertexArray()
     gl.bindVertexArray(vao)
@@ -145,15 +151,17 @@ export function start(canvas, still, floor) {
   })
 
   const HALF = 6 * Math.tan(0.3)
-  let w = 1, h = 1, ratio = 1, away = 0
+  let w = 1, h = 1, ratio = 1
   const size = () => {
     const k = Math.min(devicePixelRatio || 1, 2)
     w = canvas.clientWidth; h = canvas.clientHeight; ratio = w / h
     canvas.width = Math.round(w * k); canvas.height = Math.round(h * k)
     const f = 1 / Math.tan(0.3), near = 1, far = 24
     gl.viewport(0, 0, canvas.width, canvas.height)
-    gl.useProgram(glass.prog)
     gl.uniformMatrix4fv(glass.u.proj, false, [f / ratio, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, (2 * far * near) / (near - far), 0])
+    /* światło jest miękkie, więc wystarczy mu połowa rozdzielczości */
+    backdrop.width = Math.ceil(backdrop.clientWidth / 2); backdrop.height = Math.ceil(backdrop.clientHeight / 2)
+    bg.viewport(0, 0, backdrop.width, backdrop.height)
   }
   size(); addEventListener('resize', size)
 
@@ -168,42 +176,34 @@ export function start(canvas, still, floor) {
   const leave = () => { m.tx = m.ty = m.on = 0 }
   addEventListener('pointermove', e => {
     if (e.pointerType === 'touch') return
-    const [y, k] = spot(), dx = ((e.clientX / w) * 2 - 1) * HALF * ratio / k, dy = ((1 - (e.clientY / h) * 2) * HALF - y) / k
-    if (away > 0.2 || Math.abs(dx) > 1.05 || Math.abs(dy) > 1.05) return leave()
+    const [y, k] = spot(), dx = ((e.clientX / w) * 2 - 1) * HALF * ratio / k, dy = ((1 - ((e.clientY + scrollY) / h) * 2) * HALF - y) / k
+    if (Math.abs(dx) > 1.05 || Math.abs(dy) > 1.05) return leave()
     m.tx = dx; m.ty = dy; m.on = 1
   }, { passive: true })
   document.documentElement.addEventListener('pointerleave', leave)
 
   return {
-    /** age: sekundy od startu, down: 0 pierwszy ekran, 1 cennik, over: przewinięcie za cennik w ekranach */
-    draw(age, down, over, s, dt) {
+    /** age: sekundy od startu, down: 0 pierwszy ekran, 1 cennik (przesuwa tylko światło w tle) */
+    draw(age, down, s, dt) {
       if (still) { age = 99; s = 0.9; dt = 1 }
-      away = down
-      if (down > 0.2) leave()
+      const [y, scale] = spot(), wide = HALF * ratio
+      bg.uniform2f(sky.u.size, backdrop.width, backdrop.height); bg.uniform2f(sky.u.logo, 0, y / HALF)
+      bg.uniform1f(sky.u.time, s); bg.uniform1f(sky.u.down, smooth(clamp(down))); bg.uniform1f(sky.u.born, smooth(clamp(age / 1.6)))
+      bg.drawArrays(bg.TRIANGLES, 0, 3)
+
+      if (scrollY > h) return
       const k = 1 - Math.exp(-dt * 6)
       m.rx += (m.tx - m.rx) * k; m.ry += (m.ty - m.ry) * k; m.open += (m.on - m.open) * k
-      const [y, scale] = spot(), wide = HALF * ratio
-
-      gl.disable(gl.DEPTH_TEST); gl.useProgram(sky.prog); gl.bindVertexArray(empty)
-      gl.uniform2f(sky.u.size, canvas.width, canvas.height); gl.uniform2f(sky.u.logo, 0, y / HALF)
-      gl.uniform1f(sky.u.time, s); gl.uniform1f(sky.u.down, smooth(clamp(down))); gl.uniform1f(sky.u.born, smooth(clamp(age / 1.6)))
-      gl.drawArrays(gl.TRIANGLES, 0, 3)
-
-      gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(glass.prog)
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
       gl.uniform2f(glass.u.aim, m.rx * 0.5 + 0.25 * Math.sin(s * 0.5), m.ry * 0.4)
       gl.uniform1f(glass.u.flash, age < 3.2 ? (age - 1.5) * 3 - 1.5 : ((s * 0.55) % 5) * 1.6 - 2)
-      const e = smooth(clamp(down)), tilt = 1 - 0.6 * e
-      const group = turn((-m.ry * 0.34 + 0.05 * Math.sin(s * 0.9)) * tilt, 0.26 * Math.sin(s * 0.55) * tilt + m.rx * 0.5 + e * Math.PI * 2, 0)
-      const grown = scale + (Math.min(1.75, wide * 0.92) - scale) * e
-      gl.uniform1f(glass.u.dim, 1 - 0.86 * e)
+      const group = turn(-m.ry * 0.34 + 0.05 * Math.sin(s * 0.9), 0.26 * Math.sin(s * 0.55) + m.rx * 0.5, 0)
       parts.forEach((part, i) => {
         const born = clamp((age - 0.15 - i * 0.11) / 1.5), r = Math.pow(1 - born, 5), [fx, fy, fz, fa, fb] = FROM[i]
-        const [cx, cy] = part.center, push = 1 + m.open * 0.16 + 0.55 * Math.sin(e * Math.PI) + 0.1 * e
-        const at = apply(group, [cx * push, cy * push, 0]).map((v, j) => v * grown + [fx * wide, fy * HALF, fz][j] * r)
-        at[1] += (y + 0.035 * Math.sin(s * 0.9)) * (1 - e) + (over * 0.5 - 0.08) * HALF * e
-        const swing = Math.sin(e * Math.PI) * (i % 2 ? 1 : -1)
-        gl.uniformMatrix3fv(glass.u.rot, false, times(group, turn(fa * r + swing * 0.5, fb * r, r * 0.8 + swing * 0.35)))
-        gl.uniform4f(glass.u.place, at[0], at[1], at[2] - 6 - e, grown)
+        const [cx, cy] = part.center, push = 1 + m.open * 0.16
+        const at = apply(group, [cx * push, cy * push, 0]).map((v, j) => v * scale + [fx * wide, fy * HALF, fz][j] * r)
+        gl.uniformMatrix3fv(glass.u.rot, false, times(group, turn(fa * r, fb * r, r * 0.8)))
+        gl.uniform4f(glass.u.place, at[0], at[1] + y, at[2] - 6, scale)
         gl.bindVertexArray(part.vao); gl.drawArrays(gl.TRIANGLES, 0, part.count)
       })
     }
