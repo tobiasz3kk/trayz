@@ -82,3 +82,6 @@ if (cubes) {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = performance.now(); requestAnimationFrame(loop) } })
   requestAnimationFrame(loop)
 }
+
+/* Płynne przewijanie dopiero po wczytaniu, żeby link prosto do cennika działał też w karcie w tle */
+addEventListener('load', () => setTimeout(() => document.documentElement.classList.add('soft'), 300))
