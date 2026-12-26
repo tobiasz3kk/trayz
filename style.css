@@ -37,7 +37,7 @@ small { font-size: 15px; line-height: 1.5; color: var(--soft) }
 @keyframes drop { 0% { transform: translateY(-5px); opacity: .2 } }
 
 /* Pierwszy ekran: logo z kostek u góry, pod nim nagłówek i pobieranie */
-html { scroll-behavior: smooth }
+html.soft { scroll-behavior: smooth }
 .hero { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 100vh; min-height: 100svh; padding: 0 var(--gap) 84px; text-align: center }
 .hero h1 { font-size: min(8.6vw, 15.5vh, 148px); letter-spacing: -.05em }
 .cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px 12px; margin-top: min(4.4vh, 40px) }
@@ -158,6 +158,6 @@ footer p { max-width: none }
   .cen { padding-inline: 8px }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto }
+  html.soft { scroll-behavior: auto }
   *, ::before, ::after { animation: none !important; transition: none !important }
 }
