@@ -1,5 +1,18 @@
 [
  {
+  "id": "1798284980",
+  "tytul": "Trayz 1.0 beta",
+  "dodane": [
+   "Angielska wersja pokazuje ceny Premium w dolarach",
+   "Menu otwiera się w miejscu, w którym je zamknięto, także po ponownym włączeniu gry"
+  ],
+  "zmienione": [
+   "Jump circles są całe także na pojedynczym bloku i na krawędzi",
+   "Płynniejsza animacja karambitu i noża motylkowego, dłoń ugina się przy złapaniu",
+   "Kiedy czegoś nie można zrobić albo wymaga Premium, zamiast ptaszka jest czerwony X"
+  ]
+ },
+ {
   "id": "1798245693",
   "tytul": "Trayz 1.0 beta",
   "dodane": [
