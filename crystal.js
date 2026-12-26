@@ -171,37 +171,24 @@ export function start(canvas, backdrop, still, floor) {
     return [HALF - (top + room / 2) / px, Math.min((room / 2 / px) * 0.94, HALF * ratio * 0.74, 1.05)]
   }
 
-  /* Mysz działa tylko nad logo: całość się pochyla, a kryształy lekko się rozsuwają */
-  const m = { tx: 0, ty: 0, on: 0, rx: 0, ry: 0, open: 0 }
-  const leave = () => { m.tx = m.ty = m.on = 0 }
-  addEventListener('pointermove', e => {
-    if (e.pointerType === 'touch') return
-    const [y, k] = spot(), dx = ((e.clientX / w) * 2 - 1) * HALF * ratio / k, dy = ((1 - ((e.clientY + scrollY) / h) * 2) * HALF - y) / k
-    if (Math.abs(dx) > 1.05 || Math.abs(dy) > 1.05) return leave()
-    m.tx = dx; m.ty = dy; m.on = 1
-  }, { passive: true })
-  document.documentElement.addEventListener('pointerleave', leave)
-
   return {
     /** age: sekundy od startu, down: 0 pierwszy ekran, 1 cennik (przesuwa tylko światło w tle) */
-    draw(age, down, s, dt) {
-      if (still) { age = 99; s = 0.9; dt = 1 }
+    draw(age, down, s) {
+      if (still) { age = 99; s = 0.9 }
       const [y, scale] = spot(), wide = HALF * ratio
       bg.uniform2f(sky.u.size, backdrop.width, backdrop.height); bg.uniform2f(sky.u.logo, 0, y / HALF)
       bg.uniform1f(sky.u.time, s); bg.uniform1f(sky.u.down, smooth(clamp(down))); bg.uniform1f(sky.u.born, smooth(clamp(age / 1.6)))
       bg.drawArrays(bg.TRIANGLES, 0, 3)
 
       if (scrollY > h) return
-      const k = 1 - Math.exp(-dt * 6)
-      m.rx += (m.tx - m.rx) * k; m.ry += (m.ty - m.ry) * k; m.open += (m.on - m.open) * k
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-      gl.uniform2f(glass.u.aim, m.rx * 0.5 + 0.25 * Math.sin(s * 0.5), m.ry * 0.4)
+      gl.uniform2f(glass.u.aim, 0.25 * Math.sin(s * 0.5), 0)
       gl.uniform1f(glass.u.flash, age < 3.2 ? (age - 1.5) * 3 - 1.5 : ((s * 0.55) % 5) * 1.6 - 2)
-      const group = turn(-m.ry * 0.34 + 0.05 * Math.sin(s * 0.9), 0.26 * Math.sin(s * 0.55) + m.rx * 0.5, 0)
+      const group = turn(0.05 * Math.sin(s * 0.9), 0.26 * Math.sin(s * 0.55), 0)
       parts.forEach((part, i) => {
         const born = clamp((age - 0.15 - i * 0.11) / 1.5), r = Math.pow(1 - born, 5), [fx, fy, fz, fa, fb] = FROM[i]
-        const [cx, cy] = part.center, push = 1 + m.open * 0.16
-        const at = apply(group, [cx * push, cy * push, 0]).map((v, j) => v * scale + [fx * wide, fy * HALF, fz][j] * r)
+        const [cx, cy] = part.center
+        const at = apply(group, [cx, cy, 0]).map((v, j) => v * scale + [fx * wide, fy * HALF, fz][j] * r)
         gl.uniformMatrix3fv(glass.u.rot, false, times(group, turn(fa * r, fb * r, r * 0.8)))
         gl.uniform4f(glass.u.place, at[0], at[1] + y, at[2] - 6, scale)
         gl.bindVertexArray(part.vao); gl.drawArrays(gl.TRIANGLES, 0, part.count)
