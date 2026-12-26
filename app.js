@@ -1,4 +1,4 @@
-import { start } from './crystal.js?v=1'
+import { start } from './crystal.js?v=2'
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -69,9 +69,9 @@ if ($('.ver')) fetch('download/latest.json', { cache: 'no-cache' }).then(r => (r
 
 /* Każdy element wjeżdża, gdy sam pojawi się na ekranie */
 const price = $('#cennik')
-$$('.has, .pills, .cta').forEach(list => [...list.children].forEach((e, i) => e.style.setProperty('--n', i)))
+$$('.has, .cta').forEach(list => [...list.children].forEach((e, i) => e.style.setProperty('--n', i)))
 if (!still) {
-  const list = $$('.price .say, .soon, .card, .plan, .mods, footer.end, .text h2, .text p')
+  const list = $$('.price .say, .soon, .card, .plan, footer.end, .text h2, .text p')
   $$('.plan').forEach((e, i) => e.style.setProperty('--d', 0.15 + i * 0.12))
   $$('.premium').forEach(e => e.style.setProperty('--d', 0.1))
   const seen = new IntersectionObserver(all => all.forEach(({ target: e, isIntersecting }) => {
@@ -93,20 +93,11 @@ if (!still && matchMedia('(hover: hover)').matches) for (const c of $$('.card'))
   c.addEventListener('pointerleave', () => { c.style.setProperty('--tx', 0); c.style.setProperty('--ty', 0) })
 }
 
-/* Lista modułów */
-const more = $('#more'), fold = $('#lists')
-if (more) more.onclick = () => {
-  const open = fold.classList.toggle('open')
-  fold.inert = !open
-  more.setAttribute('aria-expanded', open)
-  if (open) setTimeout(() => fold.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }), 420)
-}
-
-/* Kryształy: logo na pierwszym ekranie, a po przewinięciu tło cennika */
+/* Kryształowe logo u góry strony i światło w tle */
 const canvas = $('#logo'), title = $('.hero h1')
 let edge = title?.offsetTop ?? 0
 if (title) { const o = new ResizeObserver(() => { edge = title.offsetTop }); o.observe(title); o.observe($('.cta')); o.observe($('.hero')) }
-const crystal = canvas && start(canvas, still, () => edge)
+const crystal = canvas && start(canvas, $('#light'), still, () => edge)
 if (canvas && !crystal) document.body.classList.add('flat')
 if (crystal) {
   let last = performance.now(), age = 0, at = scrollY, first = true
@@ -118,7 +109,7 @@ if (crystal) {
     first = false
     const way = Math.max(1, price.offsetTop - innerHeight * 0.08), down = Math.min(1, Math.max(0, at / way))
     document.documentElement.style.setProperty('--p', down.toFixed(3))
-    crystal.draw(age, down, Math.max(0, at - way) / innerHeight, now / 1000, dt)
+    crystal.draw(age, down, now / 1000, dt)
     if (!document.hidden) requestAnimationFrame(loop)
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = performance.now(); requestAnimationFrame(loop) } })
