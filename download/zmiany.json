@@ -1,5 +1,20 @@
 [
  {
+  "id": "1798245129",
+  "tytul": "Trayz 1.0 beta",
+  "dodane": [
+   "Trayz ma teraz wersję Free i Premium",
+   "Zakładka Premium w menu: plany, wpisywanie kodu i ile czasu zostało",
+   "Komendy /trayz license active <kod> i /trayz license check",
+   "Kod Premium działa też w launcherze"
+  ],
+  "zmienione": [
+   "We Free zostają Target HUD, Jump circles, Hit particles, FPS, Ping, CPS, Keystrokes, Armor, Zoom, Crosshair, Fullbright i kilkanaście innych",
+   "Pozostałe moduły, wgrywanie configów i peleryna Beta są w Premium",
+   "Ustawienia modułów Premium zostają zapisane i wracają po wpisaniu kodu"
+  ]
+ },
+ {
   "id": "1798236767",
   "tytul": "Trayz 1.0 beta",
   "zmienione": [
