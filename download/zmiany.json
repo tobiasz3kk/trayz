@@ -1,5 +1,13 @@
 [
  {
+  "id": "1798306074",
+  "tytul": "Trayz 1.0 beta",
+  "zmienione": [
+   "Ranga, tag i pelerynki działają tylko na komputerze, do którego przypięty jest nick. Samo wpisanie czyjegoś nicku nic już nie daje",
+   "Launcher mówi, gdy nick jest przypięty do innego komputera"
+  ]
+ },
+ {
   "id": "1798284980",
   "tytul": "Trayz 1.0 beta",
   "dodane": [
