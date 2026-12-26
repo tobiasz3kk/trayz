@@ -1,5 +1,5 @@
 /* Kostki: jeden zbiór małych sześcianów, który układa się w logo. Czysty WebGL2, bez bibliotek i bez obrazków. */
-const N = 3400
+const N = 5000
 const rand = (s => () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 1), ((s ^= s >>> 13) >>> 0) / 4294967296))(7)
 const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255)
 const mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t)
@@ -34,13 +34,24 @@ function logo() {
   return out
 }
 
+/* Fala: podłoga z kostek, która ciągnie się w głąb. Wysokość liczy shader */
+function wave() {
+  const cols = 100, rows = N / cols
+  return Array.from({ length: N }, (_, i) => {
+    const x = ((i % cols) - cols / 2) * 0.17, z = 1.9 - Math.floor(i / cols) * 0.21, far = Math.floor(i / cols) / rows
+    return [x, -1.42, z, 0.15, mix(hex('#6a30e6'), hex('#34178a'), far)]
+  })
+}
+
 const vert = `#version 300 es
 layout(location=0) in vec3 p; layout(location=1) in vec3 n;
 layout(location=2) in vec4 a; layout(location=3) in vec3 ca; layout(location=4) in vec4 b; layout(location=5) in vec3 cb; layout(location=6) in vec4 r;
 uniform mat4 proj; uniform mat3 ra, rb; uniform vec4 place; uniform float t, time, still; uniform vec2 kind, mouse; uniform float ratio;
 out vec3 col, nor, pos; out float lit;
+float hill(vec3 q) { return sin(q.x * .9 + time * .6) + .8 * sin(q.z * 1.25 - time * .8 + q.x * .45); }
 vec3 move(vec3 q, float k) {
-  if (k < .5) { q += .12 * sin(time * .4 + r.xyz * 40.); }
+  if (k < .5) q += .12 * sin(time * .4 + r.xyz * 40.);
+  if (k > 1.5) q.y += hill(q) * .2;
   return q;
 }
 void main() {
@@ -50,20 +61,22 @@ void main() {
   float w = (r.y - .5) * 5. * mid; c.xz = mat2(cos(w), -sin(w), sin(w), cos(w)) * c.xz;
   c += (r.yzw - .5) * mid * 1.3;
   float size = mix(a.w, b.w, e) * (1. - .35 * mid);
+  float top = kind.y > 1.5 ? e * (hill(b.xyz) * .28 + .5) : 0.; size *= 1. + (top - .5) * .3 * step(1.5, kind.y) * e;
   vec3 v = c * place.w; v.xy += place.xy; v.z -= 6.;
   vec4 s = proj * vec4(v, 1.); vec2 d = (s.xy / s.w - mouse) * vec2(ratio, 1.); float near = exp(-dot(d, d) * 26.) * still;
   v += vec3(normalize(d + 1e-4) * near * .16, near * .55);
   float spin = mid * (r.z * 9. - 4.5) + near * (r.y - .5) * 3.; mat3 R = mat3(cos(spin), 0., -sin(spin), 0., 1., 0., sin(spin), 0., cos(spin)); mat3 T = mat3(1., 0., 0., 0., cos(spin * .7), sin(spin * .7), 0., -sin(spin * .7), cos(spin * .7));
   mat3 M = (e < .5 ? ra : rb) * R * T;
-  nor = M * n; pos = v + M * p * size * place.w * .97; col = mix(ca, cb, e); lit = near;
+  nor = M * n; pos = v + M * p * size * place.w * .97; col = mix(ca, cb, e); lit = near; col = mix(col, vec3(.8, .62, 1.), clamp(top - .35, 0., 1.) * .55);
   gl_Position = proj * vec4(pos, 1.);
 }`
 const frag = `#version 300 es
-precision highp float; in vec3 col, nor, pos; in float lit; out vec4 o; 
+precision highp float; in vec3 col, nor, pos; in float lit; uniform float time, still; uniform vec2 kind; out vec4 o;
 void main() {
   vec3 n = normalize(nor), v = normalize(-pos), l = normalize(vec3(-.45, .8, .6)), h = normalize(l + v);
   float d = max(dot(n, l), 0.), s = pow(max(dot(n, h), 0.), 42.), f = pow(1. - max(dot(n, v), 0.), 3.);
   vec3 c = col * (.26 + .86 * d) + col * vec3(.75, .5, 1.) * max(dot(n, normalize(vec3(.9, -.2, .3))), 0.) * .35 + s * .5 + vec3(.72, .5, 1.) * f * .35 + col * lit * .6;
+  float g = pos.x * .8 + pos.y - (mod(time, 6.) * 2.6 - 5.); c += col * exp(-g * g * 9.) * .75 * still * step(kind.y, 1.5);
   float fog = clamp((-pos.z - 6.) * .16, 0., .75);
   o = vec4(mix(c, vec3(.035, .035, .045), fog), 1.);
 }`
@@ -73,7 +86,7 @@ const rot = (x, y, z) => {
   return new Float32Array([c * e, a * f + b * d * e, b * f - a * d * e, -c * f, a * e - b * d * f, b * e + a * d * f, d, -b * c, a * c])
 }
 
-export function start(canvas, still) {
+export function start(canvas, still, floor) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'low-power' })
   if (!gl) return null
   const prog = gl.createProgram()
@@ -100,10 +113,13 @@ export function start(canvas, still) {
   const cube = buf(box), noise = buf(Array.from({ length: N * 4 }, rand))
 
   /* Sortowanie po x sprawia, że kostki lecą całymi falami, a nie każda w inną stronę */
-  const shapes = [scatter(), logo()].map(l => {
+  const shapes = [scatter(), logo(), wave()].map(l => {
     const pick = l.length > N ? l.map(q => [rand(), q]).sort((a, b) => a[0] - b[0]).slice(0, N).map(q => q[1]) : [...l]
     const own = pick.length
-    while (pick.length < N) { const q = pick[Math.floor(rand() * own)]; pick.push([q[0], q[1], q[2], 0, q[4]]) }
+    while (pick.length < N) {
+      const q = pick[Math.floor(rand() * own)], mote = pick.length < own + 220, a = rand() * 6.283, d = 1.25 + rand() * 1.5
+      pick.push(mote ? [Math.cos(a) * d, (rand() - 0.5) * 2.4, Math.sin(a) * d, 0.008 + rand() * 0.016, q[4]] : [q[0], q[1], q[2], 0, q[4]])
+    }
     return buf(pick.map(q => [q[0] + rand() * 0.5, q]).sort((a, b) => a[0] - b[0]).flatMap(([, q]) => [q[0], q[1], q[2], q[3], ...q[4]]))
   })
   const attr = (b, i, n, stride, off, div) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, stride * 4, off * 4); gl.vertexAttribDivisor(i, div) }
@@ -115,7 +131,7 @@ export function start(canvas, still) {
     return v
   })
 
-  let w = 0, h = 0, ratio = 1
+  let w = 0, h = 0, ratio = 1, scrolled = 0
   const size = () => {
     const k = Math.min(devicePixelRatio || 1, 2)
     w = canvas.clientWidth; h = canvas.clientHeight; ratio = w / h
@@ -132,6 +148,7 @@ export function start(canvas, still) {
   const away = () => { m.x = m.y = 9; m.tx = m.ty = 0 }
   addEventListener('pointermove', e => {
     if (e.pointerType === 'touch') return
+    if (scrolled > 0.25) return away()
     const unit = 6 * Math.tan(0.3), [px, py, k] = where(1), x = (e.clientX / w) * 2 - 1, y = 1 - (e.clientY / h) * 2
     const dx = (x * unit * ratio - px) / k, dy = (y * unit - py) / k
     if (Math.abs(dx) > 1.1 || Math.abs(dy) > 1.1) return away()
@@ -139,32 +156,36 @@ export function start(canvas, still) {
   }, { passive: true })
   document.documentElement.addEventListener('pointerleave', away)
 
-  /* Ułożenie: 0 to pył na całym ekranie, 1 to logo po prawej, a na telefonie u góry */
+  /* Ułożenie: 0 to pył na całym ekranie, 1 to logo na środku u góry, 2 to fala na dole */
   const turn = (i, s) => {
     const my = m.rx * 0.45, mx = -m.ry * 0.28
+    if (i > 1) return rot(0, 0, 0)
     return i ? rot(mx, 0.42 * Math.sin(s * 0.7) + my, 0) : rot(mx * 0.3, s * 0.05 + my * 0.3, 0)
   }
   const where = i => {
     const unit = 6 * Math.tan(0.3)
-    if (!i) return [0, 0, 1]
-    if (ratio < 1) return [0, unit * 0.43, Math.min(0.66, ratio * 1.38)]
-    return [unit * ratio * 0.46, 0, Math.min(1, ratio / 1.5) * 1.14]
+    if (i !== 1) return [0, 0, 1]
+    const px = h / 2 / unit, top = 64, room = Math.max(160, floor() - top - 14)
+    return [0, unit - (top + room / 2) / px, Math.min((room / 2 / px) * 0.98, unit * ratio * 0.8, 0.95)]
   }
 
   return {
-    /** at: od 0 (pył) do 1 (logo) */
-    draw(at, s, dt) {
-      if (still) { at = 1; s = 1.4; dt = 1 }
+    /** born: od 0 (pył) do 1 (logo), down: od 0 (logo) do 1 (fala) */
+    draw(born, down, s, dt) {
+      if (still) { born = 1; s = 1.4; dt = 1 }
+      scrolled = down
+      if (down > 0.25) away()
+      const i = born < 1 ? 0 : 1, at = i ? down : born
       const e = at * at * (3 - 2 * at)
       const ease = 1 - Math.exp(-dt * 5)
       m.rx += (m.tx - m.rx) * ease; m.ry += (m.ty - m.ry) * ease
-      const p = where(0), q = where(1)
+      const p = where(i), q = where(i + 1)
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-      gl.uniformMatrix3fv(U.ra, false, turn(0, s)); gl.uniformMatrix3fv(U.rb, false, turn(1, s))
+      gl.uniformMatrix3fv(U.ra, false, turn(i, s)); gl.uniformMatrix3fv(U.rb, false, turn(i + 1, s))
       gl.uniform4f(U.place, p[0] + (q[0] - p[0]) * e, p[1] + (q[1] - p[1]) * e, 0, p[2] + (q[2] - p[2]) * e)
       gl.uniform1f(U.t, at); gl.uniform1f(U.time, s); gl.uniform1f(U.still, still ? 0 : 1)
-      gl.uniform2f(U.kind, 0, 1); gl.uniform2f(U.mouse, m.x, m.y)
-      gl.bindVertexArray(pairs[0]); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, N)
+      gl.uniform2f(U.kind, i, i + 1); gl.uniform2f(U.mouse, m.x, m.y)
+      gl.bindVertexArray(pairs[i]); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, N)
     }
   }
 }
