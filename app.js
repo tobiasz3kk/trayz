@@ -1,4 +1,4 @@
-import { start } from './cubes.js?v=11'
+import { start } from './cubes.js?v=12'
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -48,15 +48,35 @@ lang.onclick = () => {
 }
 if ($('.ver')) fetch('download/latest.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(j => { info = j; version() }).catch(() => {})
 
-/* Pył układa się w logo, a potem kostki reagują na najechanie myszą */
-const canvas = $('#cubes'), cubes = canvas && start(canvas, still)
+/* Cennik wjeżdża przy pierwszym pokazaniu */
+const price = $('#cennik')
+if (price && !still) {
+  price.classList.add('wait')
+  const seen = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return
+    price.classList.remove('wait')
+    seen.disconnect()
+  }, { rootMargin: '0px 0px -18% 0px' })
+  seen.observe(price)
+}
+
+/* Pył układa się w logo, a przy przewijaniu logo rozsypuje się w falę pod cennikiem */
+const canvas = $('#cubes'), title = $('.hero h1')
+/* Logo wypełnia miejsce nad nagłówkiem, więc nagłówek podaje, gdzie się zaczyna */
+let edge = title?.offsetTop ?? 0
+if (title) { const o = new ResizeObserver(() => { edge = title.offsetTop }); o.observe(title); o.observe($('.cta')); o.observe($('.hero')) }
+const cubes = canvas && start(canvas, still, () => edge)
 if (cubes) {
-  let last = performance.now(), age = 0
+  let last = performance.now(), age = 0, at = 0, first = true
+  const goal = () => Math.min(1, Math.max(0, scrollY / Math.max(1, price.offsetTop - innerHeight * 0.12)))
   const loop = now => {
-    const dt = Math.min(0.1, (now - last) / 1000)
+    const dt = Math.min(0.1, (now - last) / 1000), to = goal()
     last = now
     age += dt
-    cubes.draw(Math.min(1, age / 1.9), now / 1000, dt)
+    at = first || still ? to : at + (to - at) * (1 - Math.exp(-dt * 7))
+    first = false
+    document.documentElement.style.setProperty('--p', at.toFixed(3))
+    cubes.draw(Math.min(1, age / 1.9), at, now / 1000, dt)
     if (!document.hidden) requestAnimationFrame(loop)
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = performance.now(); requestAnimationFrame(loop) } })
