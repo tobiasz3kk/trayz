@@ -1,5 +1,23 @@
 [
  {
+  "id": "1798324157",
+  "tytul": "Trayz 1.0 beta",
+  "dodane": [
+   "Oko smoka na pelerynce mruga co 10–15 sekund",
+   "Input lag w FPS boost: Low albo Lowest, do tego wyłączanie VSync",
+   "Napisy piosenek: ustawiasz, jak długo zostają w powietrzu, i podbijanie w rytm",
+   "Odległość ręki przy nożach",
+   "Strona Premium w launcherze: ceny i zakup na Discordzie"
+  ],
+  "zmienione": [
+   "Zabity bot znika i po chwili sam wraca, komenda na bota działa od razu",
+   "Hand shader nie zasłania i nie ucina już noży",
+   "Ręce przy nożach są trochę dalej",
+   "Napisy piosenek układają się obok siebie i wchodzą w rytm",
+   "Mniej przycięć: lżejsze efekty i lepsze ustawienia pamięci na mocnych komputerach"
+  ]
+ },
+ {
   "id": "1798306074",
   "tytul": "Trayz 1.0 beta",
   "zmienione": [
