@@ -1,4 +1,4 @@
-import { start } from './crystal.js?v=2'
+import { start } from './crystal.js?v=3'
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -109,7 +109,7 @@ if (crystal) {
     first = false
     const way = Math.max(1, price.offsetTop - innerHeight * 0.08), down = Math.min(1, Math.max(0, at / way))
     document.documentElement.style.setProperty('--p', down.toFixed(3))
-    crystal.draw(age, down, now / 1000, dt)
+    crystal.draw(age, down, now / 1000)
     if (!document.hidden) requestAnimationFrame(loop)
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = performance.now(); requestAnimationFrame(loop) } })
@@ -118,3 +118,10 @@ if (crystal) {
 
 /* Płynne przewijanie dopiero po wczytaniu, żeby link prosto do cennika działał też w karcie w tle */
 addEventListener('load', () => setTimeout(() => document.documentElement.classList.add('soft'), 300))
+
+/* Kliknięcie logo na stronie głównej wraca na górę, bez wczytywania strony od nowa */
+if (title) $('.logo').addEventListener('click', e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return
+  e.preventDefault()
+  scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' })
+})

@@ -19,8 +19,8 @@ small { font-size: 15px; line-height: 1.5; color: var(--soft) }
 .nav { position: absolute; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 20px var(--gap); pointer-events: none }
 .nav > * { pointer-events: auto }
 .logo { white-space: nowrap; display: flex; align-items: center; gap: 10px; margin-right: auto; font-weight: 700; font-size: 21px; letter-spacing: -.02em }
-.logo .y { transition: transform .7s var(--ease) }
-.logo:hover .y { transform: rotateY(180deg) }
+.logo { transition: transform .3s var(--ease) }
+.logo:hover { transform: scale(1.04) }
 .cen { padding: 10px 14px; border-radius: 99px; font-size: 15px; font-weight: 700; transition: background .2s, color .2s }
 .cen:hover { background: #ffffff17 }
 .cen[aria-current] { color: #bb9cff }
