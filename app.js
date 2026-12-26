@@ -1,23 +1,41 @@
-import { start } from './cubes.js?v=12'
+import { start } from './crystal.js?v=1'
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/* Nagłówki dzielą się na słowa, żeby każde mogło wjechać osobno */
+/* Nagłówki dzielą się na litery, żeby każda mogła wjechać osobno */
 function split() {
   for (const h of $$('.say')) {
     const text = h.textContent
+    let n = 0
     h.setAttribute('aria-label', text)
     h.replaceChildren(...text.split(' ').flatMap((word, i) => {
-      const box = document.createElement('span'), inner = document.createElement('span')
+      const box = document.createElement('span')
       box.className = 'w'
       box.setAttribute('aria-hidden', 'true')
-      inner.textContent = word
-      inner.style.setProperty('--i', i)
-      box.append(inner)
+      for (const c of word) {
+        const letter = document.createElement('span')
+        letter.textContent = c
+        letter.style.setProperty('--i', n++)
+        box.append(letter)
+      }
       return i ? [' ', box] : [box]
     }))
   }
+}
+
+/* Ceny odliczają się od zera do wartości w tekście, np. „30 zł” albo „$8” */
+function count(el) {
+  const full = el.textContent, to = +full.match(/\d+/)[0], from = performance.now()
+  if (!to || still) return
+  const step = now => {
+    const t = Math.min(1, (now - from) / 1300)
+    if (el.dataset.full !== full) return
+    el.textContent = full.replace(/\d+/, Math.round(to * (1 - (1 - t) ** 4)))
+    if (t < 1) requestAnimationFrame(step)
+  }
+  el.dataset.full = full
+  step(from)
 }
 
 /* Numer wersji i rozmiar z pliku, który czyta też launcher */
@@ -32,7 +50,7 @@ function version() {
 const tr = $$('[data-en]').map(e => [e, e.textContent, e.dataset.en]), lang = $('#lang')
 function speak(l) {
   document.documentElement.lang = l
-  for (const [e, pl, en] of tr) e.textContent = l === 'en' ? en : pl
+  for (const [e, pl, en] of tr) { e.textContent = l === 'en' ? en : pl; delete e.dataset.full }
   lang.textContent = l === 'en' ? 'PL' : 'EN'
   lang.setAttribute('aria-label', l === 'en' ? 'Przełącz na polski' : 'Switch to English')
   split()
@@ -43,40 +61,64 @@ try { saved = localStorage.getItem('trayz-lang') } catch {}
 speak(saved ?? (/^pl/i.test(navigator.language) ? 'pl' : 'en'))
 lang.onclick = () => {
   const l = document.documentElement.lang === 'pl' ? 'en' : 'pl'
-  speak(l)
+  document.documentElement.classList.add('quick')
+  document.startViewTransition && !still ? document.startViewTransition(() => speak(l)) : speak(l)
   try { localStorage.setItem('trayz-lang', l) } catch {}
 }
 if ($('.ver')) fetch('download/latest.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(j => { info = j; version() }).catch(() => {})
 
-/* Cennik wjeżdża przy pierwszym pokazaniu */
+/* Każdy element wjeżdża, gdy sam pojawi się na ekranie */
 const price = $('#cennik')
-if (price && !still) {
-  price.classList.add('wait')
-  const seen = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) return
-    price.classList.remove('wait')
-    seen.disconnect()
-  }, { rootMargin: '0px 0px -18% 0px' })
-  seen.observe(price)
+$$('.has, .pills, .cta').forEach(list => [...list.children].forEach((e, i) => e.style.setProperty('--n', i)))
+if (!still) {
+  const list = $$('.price .say, .soon, .card, .plan, .mods, footer.end, .text h2, .text p')
+  $$('.plan').forEach((e, i) => e.style.setProperty('--d', 0.15 + i * 0.12))
+  $$('.premium').forEach(e => e.style.setProperty('--d', 0.1))
+  const seen = new IntersectionObserver(all => all.forEach(({ target: e, isIntersecting }) => {
+    if (!isIntersecting) return
+    seen.unobserve(e)
+    e.classList.remove('hide')
+    $$('.zero', e).concat(e.matches('.plan') ? $$('strong', e) : []).forEach(count)
+    setTimeout(() => e.style.removeProperty('--d'), 1600)
+  }), { rootMargin: '0px 0px -5% 0px' })
+  for (const e of list) { e.classList.add('in', 'hide'); seen.observe(e) }
 }
 
-/* Pył układa się w logo, a przy przewijaniu logo rozsypuje się w falę pod cennikiem */
-const canvas = $('#cubes'), title = $('.hero h1')
-/* Logo wypełnia miejsce nad nagłówkiem, więc nagłówek podaje, gdzie się zaczyna */
+/* Karty pochylają się za myszą i świecą pod kursorem */
+if (!still && matchMedia('(hover: hover)').matches) for (const c of $$('.card')) {
+  c.addEventListener('pointermove', e => {
+    const b = c.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height
+    for (const [k, v] of [['--mx', x * 100 + '%'], ['--my', y * 100 + '%'], ['--tx', x * 2 - 1], ['--ty', y * 2 - 1]]) c.style.setProperty(k, v)
+  })
+  c.addEventListener('pointerleave', () => { c.style.setProperty('--tx', 0); c.style.setProperty('--ty', 0) })
+}
+
+/* Lista modułów */
+const more = $('#more'), fold = $('#lists')
+if (more) more.onclick = () => {
+  const open = fold.classList.toggle('open')
+  fold.inert = !open
+  more.setAttribute('aria-expanded', open)
+  if (open) setTimeout(() => fold.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }), 420)
+}
+
+/* Kryształy: logo na pierwszym ekranie, a po przewinięciu tło cennika */
+const canvas = $('#logo'), title = $('.hero h1')
 let edge = title?.offsetTop ?? 0
 if (title) { const o = new ResizeObserver(() => { edge = title.offsetTop }); o.observe(title); o.observe($('.cta')); o.observe($('.hero')) }
-const cubes = canvas && start(canvas, still, () => edge)
-if (cubes) {
-  let last = performance.now(), age = 0, at = 0, first = true
-  const goal = () => Math.min(1, Math.max(0, scrollY / Math.max(1, price.offsetTop - innerHeight * 0.12)))
+const crystal = canvas && start(canvas, still, () => edge)
+if (canvas && !crystal) document.body.classList.add('flat')
+if (crystal) {
+  let last = performance.now(), age = 0, at = scrollY, first = true
   const loop = now => {
-    const dt = Math.min(0.1, (now - last) / 1000), to = goal()
+    const dt = Math.min(0.1, (now - last) / 1000)
     last = now
     age += dt
-    at = first || still ? to : at + (to - at) * (1 - Math.exp(-dt * 7))
+    at = first || still ? scrollY : at + (scrollY - at) * (1 - Math.exp(-dt * 8))
     first = false
-    document.documentElement.style.setProperty('--p', at.toFixed(3))
-    cubes.draw(Math.min(1, age / 1.9), at, now / 1000, dt)
+    const way = Math.max(1, price.offsetTop - innerHeight * 0.08), down = Math.min(1, Math.max(0, at / way))
+    document.documentElement.style.setProperty('--p', down.toFixed(3))
+    crystal.draw(age, down, Math.max(0, at - way) / innerHeight, now / 1000, dt)
     if (!document.hidden) requestAnimationFrame(loop)
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = performance.now(); requestAnimationFrame(loop) } })
