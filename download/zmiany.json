@@ -1,5 +1,19 @@
 [
  {
+  "id": "1798334230",
+  "tytul": "Trayz 1.0 beta",
+  "dodane": [
+   "Trzy nowe noże: Stiletto, Bayonet i Gut knife, z własnym wyjmowaniem i sztuczkami pod R",
+   "Miecz: nowe bicie i podrzucanie",
+   "Hand shader z poświatą, smugami i jasnym obrysem",
+   "Launcher sam chowa się obok zegara, gdy gra się włączy"
+  ],
+  "zmienione": [
+   "Każde niebo bez dziwnych cięć",
+   "Glass World nie psuje już widoku świata"
+  ]
+ },
+ {
   "id": "1798324157",
   "tytul": "Trayz 1.0 beta",
   "dodane": [
