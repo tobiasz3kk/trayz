@@ -1,5 +1,19 @@
 [
  {
+  "id": "1798391817",
+  "tytul": "Trayz 1.0 beta",
+  "dodane": [
+   "Nowe zielone malowanie noży"
+  ],
+  "zmienione": [
+   "Podrzucanie miecza jest wolniejsze, wyższe i dużo ładniejsze, a na koniec miecz robi młynek w dłoni",
+   "Pierwsze wyjęcie miecza, noża i łuku nie przycina już gry"
+  ],
+  "usuniete": [
+   "Noże Stiletto, Bayonet i Gut knife. Zostają Karambit i Butterfly"
+  ]
+ },
+ {
   "id": "1798334230",
   "tytul": "Trayz 1.0 beta",
   "dodane": [
