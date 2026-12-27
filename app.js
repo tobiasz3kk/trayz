@@ -26,12 +26,12 @@ function split() {
 
 /* Ceny odliczają się od zera do wartości w tekście, np. „30 zł” albo „$8” */
 function count(el) {
-  const full = el.textContent, to = +full.match(/\d+/)[0], from = performance.now()
-  if (!to || still) return
+  const full = el.textContent, to = full.match(/\d+(\.\d+)?/)[0], places = to.includes('.') ? 2 : 0, from = performance.now()
+  if (!+to || still) return
   const step = now => {
     const t = Math.min(1, (now - from) / 1300)
     if (el.dataset.full !== full) return
-    el.textContent = full.replace(/\d+/, Math.round(to * (1 - (1 - t) ** 4)))
+    el.textContent = full.replace(to, (to * (1 - (1 - t) ** 4)).toFixed(places))
     if (t < 1) requestAnimationFrame(step)
   }
   el.dataset.full = full
