@@ -1,5 +1,15 @@
 [
  {
+  "id": "1798456314",
+  "tytul": "Trayz 1.0 beta",
+  "dodane": [
+   "Aktywność na Discordzie pokazuje, ile masz FPS"
+  ],
+  "zmienione": [
+   "Aktywność na Discordzie podaje adres tylko publicznych serwerów z własną domeną. Adresy IP i darmowe adresy z hostingów już się nie pokazują"
+  ]
+ },
+ {
   "id": "1798423241",
   "tytul": "Trayz 1.0 beta",
   "dodane": [
