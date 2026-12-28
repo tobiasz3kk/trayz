@@ -1,5 +1,18 @@
 [
  {
+  "id": "1798423241",
+  "tytul": "Trayz 1.0 beta",
+  "dodane": [
+   "Wszystkie wersje Minecrafta od 1.21.1 do 26.4.1, razem 18. Wybierasz je przy tworzeniu profilu",
+   "Te same wersje jako sam mod: /pobierz na naszym Discordzie",
+   "FPS boost dobiera mody do każdej wersji gry"
+  ],
+  "zmienione": [
+   "Po zmianie wersji profilu launcher sam podmienia mody na pasujące, a te bez nowej wersji wyłącza",
+   "Lepsze zabezpieczenie plików klienta"
+  ]
+ },
+ {
   "id": "1798391817",
   "tytul": "Trayz 1.0 beta",
   "dodane": [
