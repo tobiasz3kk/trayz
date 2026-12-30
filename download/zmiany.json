@@ -1,5 +1,22 @@
 [
  {
+  "id": "1798638240",
+  "tytul": "Trayz 1.0 beta",
+  "dodane": [
+   "Celownik: podgląd na żywo na zwykłym tle i na graczu",
+   "Celownik: narysuj własny piksel po pikselu, z lustrem i gotowymi wzorami",
+   "Dźwięki: każdy dźwięk można odsłuchać w menu jednym kliknięciem",
+   "Simple Voice Chat w domyślnych modach launchera"
+  ],
+  "zmienione": [
+   "Menu jest krótsze: opcje, które i tak powinny działać zawsze, są teraz włączone na stałe",
+   "Menu pauzy na nowych wersjach Minecrafta (26.x) ma przycisk opcji świata, a statystyki nie są już dwa razy"
+  ],
+  "usuniete": [
+   "Peleryny Midnight, Black Hole i :3"
+  ]
+ },
+ {
   "id": "1798456314",
   "tytul": "Trayz 1.0 beta",
   "dodane": [
